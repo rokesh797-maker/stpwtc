@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stopwatch & Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      border: 2px solid #fff;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+      color: #fff;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .display {
+      font-size: 2em;
+      margin: 15px 0;
+      letter-spacing: 2px;
+    }
+
+    .time-inputs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .time-inputs input {
+      width: 60px;
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      text-align: center;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 1em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      flex: 1 1 40%;
+      max-width: 120px;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .start { background: #4CAF50; color: #fff; }
+    .stop { background: #F44336; color: #fff; }
+    .reset { background: #2196F3; color: #fff; }
+    .set { background: #FF9800; color: #fff; }
+
+    @media (max-width: 600px) {
+      .display { font-size: 1.6em; }
+      .time-inputs input { width: 45px; font-size: 0.9em; }
+      button { font-size: 0.9em; padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <!-- Stopwatch -->
+    <div class="container">
+      <h2>⏱ Stopwatch</h2>
+      <div class="display" id="stopwatch">00:00:00:000</div>
+      <div class="buttons">
+        <button class="start" onclick="startStopwatch()">Start</button>
+        <button class="stop" onclick="stopStopwatch()">Stop</button>
+        <button class="reset" onclick="resetStopwatch()">Reset</button>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="container">
+      <h2>⏲ Timer</h2>
+      <div class="time-inputs">
+        <input type="number" id="hoursInput" placeholder="HH" min="0">
+        <input type="number" id="minutesInput" placeholder="MM" min="0" max="59">
+        <input type="number" id="secondsInput" placeholder="SS" min="0" max="59">
+      </div>
+      <div class="display" id="timer">00:00:00</div>
+      <div class="buttons">
+        <button class="set" onclick="setTimer()">Set</button>
+        <button class="start" onclick="startTimer()">Start</button>
+        <button class="stop" onclick="stopTimer()">Stop</button>
+        <button class="reset" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Stopwatch
+    let stopwatchInterval;
+    let startTime, elapsedTime = 0;
+
+    function updateStopwatch() {
+      const time = Date.now() - startTime + elapsedTime;
+      const ms = String(time % 1000).padStart(3, '0');
+      const s = String(Math.floor(time / 1000) % 60).padStart(2, '0');
+      const m = String(Math.floor(time / 60000) % 60).padStart(2, '0');
+      const h = String(Math.floor(time / 3600000)).padStart(2, '0');
+      document.getElementById('stopwatch').textContent = `${h}:${m}:${s}:${ms}`;
+    }
+
+    function startStopwatch() {
+      startTime = Date.now();
+      stopwatchInterval = setInterval(updateStopwatch, 10);
+    }
+    function stopStopwatch() {
+      clearInterval(stopwatchInterval);
+      elapsedTime += Date.now() - startTime;
+    }
+    function resetStopwatch() {
+      clearInterval(stopwatchInterval);
+      elapsedTime = 0;
+      document.getElementById('stopwatch').textContent = "00:00:00:000";
+    }
+
+    // Timer
+    let timerInterval, remainingTime = 0;
+
+    function updateTimer() {
+      if (remainingTime <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timer').textContent = "00:00:00";
+        alert("⏰ Time's up!");
+        return;
+      }
+      remainingTime -= 1000;
+      const s = String(Math.floor(remainingTime / 1000) % 60).padStart(2, '0');
+      const m = String(Math.floor(remainingTime / 60000) % 60).padStart(2, '0');
+      const h = String(Math.floor(remainingTime / 3600000)).padStart(2, '0');
+      document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+    }
+
+    function setTimer() {
+      const h = parseInt(document.getElementById('hoursInput').value) || 0;
+      const m = parseInt(document.getElementById('minutesInput').value) || 0;
+      const s = parseInt(document.getElementById('secondsInput').value) || 0;
+      remainingTime = (h * 3600 + m * 60 + s) * 1000;
+      updateTimer();
+    }
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
+    }
+    function stopTimer() {
+      clearInterval(timerInterval);
+    }
+    function resetTimer() {
+      clearInterval(timerInterval);
+      remainingTime = 0;
+      document.getElementById('timer').textContent = "00:00:00";
+      document.getElementById('hoursInput').value = "";
+      document.getElementById('minutesInput').value = "";
+      document.getElementById('secondsInput').value = "";
+    }
+  </script>
+</body>
+</html>
